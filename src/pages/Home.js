@@ -20,7 +20,7 @@ function Home() {
       <div className="hero">
         <h1>Master Salesforce.<br /><span>One Challenge at a Time.</span></h1>
         <p>Practice Apex, LWC and Integrations.<br />Validate your solution directly against your Salesforce org.</p>
-        <button className="btn-connect" onClick={() => window.location.href = 'http://localhost:4000/auth/salesforce'}>
+        <button className="btn-connect" onClick={() => window.location.href = 'https://trailcode-backend.onrender.com/auth/salesforce'}>
   ⚡ Connect Your Salesforce Org
 </button>
       </div>

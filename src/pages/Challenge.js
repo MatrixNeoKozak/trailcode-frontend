@@ -89,7 +89,7 @@ function Challenge() {
     setResults(null);
 
     try {
-      const response = await fetch('http://localhost:4000/validate', {
+      const response = await fetch('https://trailcode-backend.onrender.com/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -17,7 +17,7 @@ app.get('/', (req, res) => {
 // ✅ Step 1 — Redirect user to Salesforce login
 app.get('/auth/salesforce', (req, res) => {
     const clientId = '3MVG97L7PWbPq6UzRM7r.YWuxLVAZBmIAU5kxrvk5HHS9I0XM7wZ09o3LXJWSpY8RSta2uioAI78AG3o37xHN';
-    const redirectUri = 'http://localhost:4000/auth/callback';
+    const redirectUri = process.env.SF_REDIRECT_URI;
     
     const sfLoginUrl = `https://login.salesforce.com/services/oauth2/authorize?response_type=code&client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}`;
     
