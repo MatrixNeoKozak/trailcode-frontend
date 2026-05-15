@@ -89,7 +89,7 @@ function Challenge() {
     setResults(null);
 
     try {
-      const response = await fetch('https://trailcode-backend.onrender.com/validate', {
+      const response = await fetch(`https://trailcode-backend.onrender.com/validate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -200,7 +200,7 @@ function Challenge() {
             <button
               className="btn-connect"
               style={{ width: '100%', marginBottom: '15px' }}
-              onClick={() => window.location.href = 'https://trailcode-backend.onrender.com/auth/salesforce'}
+              onClick={() => window.location.href = `https://trailcode-backend.onrender.com/auth/salesforce`}
             >
               ⚡ Connect Salesforce Org
             </button>
