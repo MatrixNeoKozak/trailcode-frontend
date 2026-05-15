@@ -200,7 +200,7 @@ function Challenge() {
             <button
               className="btn-connect"
               style={{ width: '100%', marginBottom: '15px' }}
-              onClick={() => window.location.href = 'http://localhost:4000/auth/salesforce'}
+              onClick={() => window.location.href = 'https://trailcode-backend.onrender.com/auth/salesforce'}
             >
               ⚡ Connect Salesforce Org
             </button>
