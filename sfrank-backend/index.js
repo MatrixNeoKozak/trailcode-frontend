@@ -4,7 +4,8 @@ const dotenv = require('dotenv');
 const axios = require('axios');
 
 dotenv.config();
-
+const { createClient } = require('@supabase/supabase-js');
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 const app = express();
 app.use(cors({ origin: '*' }));
 app.use(express.json());
