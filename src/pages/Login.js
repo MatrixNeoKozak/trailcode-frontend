@@ -23,7 +23,7 @@ function Login() {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: 'https://trailcode-frontend.vercel.app'
+        redirectTo: window.location.origin
       }
     });
   };
