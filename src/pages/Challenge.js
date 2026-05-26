@@ -10,15 +10,15 @@ const difficultyColor = {
   Hard: '#e74c3c'
 };
 
-const { user } = useAuth();
-const handleLogout = async () => {
-  await supabase.auth.signOut();
-  navigate('/');
-};
-
 function Challenge() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate('/');
+  };
 
   const [challenge, setChallenge] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -119,36 +119,32 @@ function Challenge() {
 
   return (
     <div className="app">
-      {/* Navbar */}
       <nav className="navbar">
-  <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-    SF<span>Rank</span>
-  </div>
-  <div className="nav-links">
-    <a href="/">Home</a>
-    {user ? (
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <img
-          src={user.user_metadata.avatar_url}
-          alt="avatar"
-          style={{ width: '32px', height: '32px', borderRadius: '50%' }}
-        />
-        <span style={{ color: '#aaaaaa', fontSize: '14px' }}>
-          {user.user_metadata.full_name}
-        </span>
-        <button className="btn-login" onClick={handleLogout}>Logout</button>
-      </div>
-    ) : (
-      <button className="btn-login" onClick={() => navigate('/login')}>Login</button>
-    )}
-  </div>
-</nav>
+        <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
+          SF<span>Rank</span>
+        </div>
+        <div className="nav-links">
+          <a href="/">Home</a>
+          {user ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <img
+                src={user.user_metadata.avatar_url}
+                alt="avatar"
+                style={{ width: '32px', height: '32px', borderRadius: '50%' }}
+              />
+              <span style={{ color: '#aaaaaa', fontSize: '14px' }}>
+                {user.user_metadata.full_name}
+              </span>
+              <button className="btn-login" onClick={handleLogout}>Logout</button>
+            </div>
+          ) : (
+            <button className="btn-login" onClick={() => navigate('/login')}>Login</button>
+          )}
+        </div>
+      </nav>
 
       <div className="challenge-container">
-        {/* Left Panel — Problem */}
         <div className="challenge-left">
-
-          {/* Title */}
           <div className="challenge-title-row">
             <h1>{challenge.title}</h1>
             <span
@@ -159,13 +155,11 @@ function Challenge() {
             </span>
           </div>
 
-          {/* Description */}
           <div className="challenge-section">
             <h3>📝 Problem</h3>
             <p>{challenge.description}</p>
           </div>
 
-          {/* Requirements */}
           <div className="challenge-section">
             <h3>✅ Requirements</h3>
             <ul>
@@ -175,7 +169,6 @@ function Challenge() {
             </ul>
           </div>
 
-          {/* Code Editor */}
           <div className="challenge-section">
             <h3>💻 Write Your Solution</h3>
             <p style={{ color: '#aaaaaa', fontSize: '13px', marginBottom: '10px' }}>
@@ -195,10 +188,8 @@ function Challenge() {
               }}
             />
           </div>
-
         </div>
 
-        {/* Right Panel — Validate */}
         <div className="challenge-right">
           <div className="validate-panel">
             <h3>🔗 Your Salesforce Org</h3>
@@ -221,7 +212,6 @@ function Challenge() {
               {validating ? '⏳ Validating...' : '🚀 Validate Solution'}
             </button>
 
-            {/* Results */}
             {results && (
               <div className={`results-panel ${results.success ? 'success' : 'error'}`}>
                 <h4>{results.success ? '✅ All Tests Passed!' : '❌ Validation Failed'}</h4>
@@ -237,7 +227,6 @@ function Challenge() {
             )}
           </div>
         </div>
-
       </div>
     </div>
   );
