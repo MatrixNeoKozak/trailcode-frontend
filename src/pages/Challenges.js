@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { supabase } from '../supabase';
 
 const difficultyColor = {
   Easy: '#00b894',
@@ -16,6 +18,11 @@ function Challenges() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    const { user } = useAuth();
+    const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate('/');
+  }
     fetch('https://trailcode-backend.onrender.com/challenges')
       .then(res => res.json())
       .then(data => {
@@ -32,15 +39,29 @@ function Challenges() {
 
   return (
     <div className="app">
-      <nav className="navbar">
-        <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-          SF<span>Rank</span>
-        </div>
-        <div className="nav-links">
-          <a href="/">Home</a>
-          <button className="btn-login">Login</button>
-        </div>
-      </nav>
+     <nav className="navbar">
+  <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
+    SF<span>Rank</span>
+  </div>
+  <div className="nav-links">
+    <a href="/">Home</a>
+    {user ? (
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <img
+          src={user.user_metadata.avatar_url}
+          alt="avatar"
+          style={{ width: '32px', height: '32px', borderRadius: '50%' }}
+        />
+        <span style={{ color: '#aaaaaa', fontSize: '14px' }}>
+          {user.user_metadata.full_name}
+        </span>
+        <button className="btn-login" onClick={handleLogout}>Logout</button>
+      </div>
+    ) : (
+      <button className="btn-login" onClick={() => navigate('/login')}>Login</button>
+    )}
+  </div>
+</nav>
 
       <div className="challenges-header">
         <h1>{category?.toUpperCase()} Challenges</h1>

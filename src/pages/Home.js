@@ -1,21 +1,45 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { supabase } from '../supabase';
 
 function Home() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate('/');
+  };
 
   return (
     <div className="app">
-      {/* Navbar */}
       <nav className="navbar">
         <div className="logo">SF<span>Rank</span></div>
         <div className="nav-links">
           <a href="#challenges">Challenges</a>
           <a href="#leaderboard">Leaderboard</a>
-          <button className="btn-login" onClick={() => navigate('/login')}>Login</button>
+          {user ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <img 
+                src={user.user_metadata.avatar_url} 
+                alt="avatar"
+                style={{ width: '32px', height: '32px', borderRadius: '50%' }}
+              />
+              <span style={{ color: '#aaaaaa', fontSize: '14px' }}>
+                {user.user_metadata.full_name}
+              </span>
+              <button className="btn-login" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
+          ) : (
+            <button className="btn-login" onClick={() => navigate('/login')}>
+              Login
+            </button>
+          )}
         </div>
       </nav>
-
       {/* Hero Section */}
       <div className="hero">
         <h1>Master Salesforce.<br /><span>One Challenge at a Time.</span></h1>
