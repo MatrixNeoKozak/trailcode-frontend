@@ -1,11 +1,4 @@
-I can see two problems! 😄
-
-The /challenges routes have // ... placeholder — never filled in with real code!
-There's a duplicate app.get('/') route
-The validate route still uses old hardcoded helper functions
-
-Here's the complete fixed index.js — replace everything:
-javascriptconst express = require('express');
+const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const axios = require('axios');
