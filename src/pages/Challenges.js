@@ -9,6 +9,12 @@ const difficultyColor = {
   Hard: '#e74c3c'
 };
 
+const { user } = useAuth();
+const handleLogout = async () => {
+  await supabase.auth.signOut();
+  navigate('/');
+};
+
 function Challenges() {
   const { category } = useParams();
   const navigate = useNavigate();

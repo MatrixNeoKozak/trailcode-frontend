@@ -1,11 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
+import { useAuth } from '../context/AuthContext';
+import { supabase } from '../supabase';
 
 const difficultyColor = {
   Easy: '#00b894',
   Medium: '#f39c12',
   Hard: '#e74c3c'
+};
+
+const { user } = useAuth();
+const handleLogout = async () => {
+  await supabase.auth.signOut();
+  navigate('/');
 };
 
 function Challenge() {
