@@ -12,7 +12,7 @@ function Home() {
         <div className="nav-links">
           <a href="#challenges">Challenges</a>
           <a href="#leaderboard">Leaderboard</a>
-          <button className="btn-login">Login</button>
+          <button className="btn-login" onClick={() => navigate('/login')}>Login</button>
         </div>
       </nav>
 
