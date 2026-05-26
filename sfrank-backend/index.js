@@ -1,15 +1,23 @@
-const express = require('express');
+I can see two problems! 😄
+
+The /challenges routes have // ... placeholder — never filled in with real code!
+There's a duplicate app.get('/') route
+The validate route still uses old hardcoded helper functions
+
+Here's the complete fixed index.js — replace everything:
+javascriptconst express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const axios = require('axios');
+const { createClient } = require('@supabase/supabase-js');
 
 dotenv.config();
-const { createClient } = require('@supabase/supabase-js');
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+
 const app = express();
 app.use(cors({ origin: '*' }));
 app.use(express.json());
 
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 const FRONTEND_URL = process.env.FRONTEND_URL || 'https://trailcode-frontend.vercel.app';
 const BACKEND_URL = process.env.BACKEND_URL || 'https://trailcode-backend.onrender.com';
 
@@ -18,7 +26,39 @@ process.on('uncaughtException', (err) => {
 });
 
 app.get('/', (req, res) => {
-  res.json({ message: 'SFRank Backend is running! 🚀' });
+  res.json({ message: 'TrailCode Backend is running! 🚀' });
+});
+
+app.get('/challenges', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('challenges')
+      .select('id, title, category, difficulty, description, requirements, starter_code')
+      .eq('is_active', true)
+      .order('id', { ascending: true });
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    console.error('Error fetching challenges:', error);
+    res.status(500).json({ error: 'Failed to fetch challenges' });
+  }
+});
+
+app.get('/challenges/:id', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('challenges')
+      .select('*')
+      .eq('id', req.params.id)
+      .single();
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    console.error('Error fetching challenge:', error);
+    res.status(500).json({ error: 'Failed to fetch challenge' });
+  }
 });
 
 app.get('/auth/salesforce', (req, res) => {
@@ -54,9 +94,20 @@ app.post('/validate', async (req, res) => {
   const { token, instance, code, challengeId } = req.body;
 
   try {
+    // Get challenge from Supabase
+    const { data: challenge, error } = await supabase
+      .from('challenges')
+      .select('class_name, test_class_name, test_class_body')
+      .eq('id', challengeId)
+      .single();
+
+    if (error) throw error;
+
+    const className = challenge.class_name;
+    const testClassName = challenge.test_class_name;
+    const testClassBody = challenge.test_class_body;
+
     console.log('Checking for existing class...');
-    const className = getClassName(challengeId);
-    const testClassName = getTestClassName(challengeId);
 
     const existingClass = await axios.get(
       `${instance}/services/data/v59.0/tooling/query?q=SELECT+Id+FROM+ApexClass+WHERE+Name='${className}'`,
@@ -87,28 +138,25 @@ app.post('/validate', async (req, res) => {
     console.log('Deploying code to org...');
     const deployResponse = await axios.post(
       `${instance}/services/data/v59.0/tooling/sobjects/ApexClass`,
-      { Name: getClassName(challengeId), Body: code },
+      { Name: className, Body: code },
       { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
     );
-
     console.log('Deploy successful:', deployResponse.data.id);
     const classId = deployResponse.data.id;
 
     console.log('Deploying test class...');
-    const testClassBody = getTestClassBody(challengeId);
     const testDeployResponse = await axios.post(
       `${instance}/services/data/v59.0/tooling/sobjects/ApexClass`,
-      { Name: getTestClassName(challengeId), Body: testClassBody },
+      { Name: testClassName, Body: testClassBody },
       { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
     );
-
     const testClassId = testDeployResponse.data.id;
     console.log('Test class deployed:', testClassId);
 
     console.log('Running tests...');
     const testResponse = await axios.post(
       `${instance}/services/data/v59.0/tooling/runTestsAsynchronous`,
-      { classNames: getTestClassName(challengeId) },
+      { classNames: testClassName },
       { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }
     );
 
@@ -162,123 +210,7 @@ app.post('/validate', async (req, res) => {
   }
 });
 
-function getClassName(challengeId) {
-  const names = { 1: 'HelloApex', 2: 'AccountFetcher', 3: 'ContactTrigger' };
-  return names[challengeId] || 'SFRankChallenge';
-}
-
-function getTestClassName(challengeId) {
-  const names = { 1: 'HelloApexTest', 2: 'AccountFetcherTest', 3: 'ContactTriggerTest' };
-  return names[challengeId] || 'SFRankChallengeTest';
-}
-
-function getTestClassBody(challengeId) {
-  const bodies = {
-    1: `@isTest
-class HelloApexTest {
-    @isTest
-    static void testGreetReturnsCorrectString() {
-        String result = HelloApex.greet();
-        System.assertEquals('Hello Salesforce!', result, 'greet() must return exactly: Hello Salesforce!');
-    }
-    @isTest
-    static void testGreetIsNotNull() {
-        String result = HelloApex.greet();
-        System.assertNotEquals(null, result, 'greet() must not return null');
-    }
-    @isTest
-    static void testGreetIsNotEmpty() {
-        String result = HelloApex.greet();
-        System.assert(result.length() > 0, 'greet() must not return empty string');
-    }
-    @isTest
-    static void testGreetDoesNotReturnWrongValue() {
-        String result = HelloApex.greet();
-        System.assertNotEquals('Hello World!', result, 'greet() must return Hello Salesforce! not Hello World!');
-    }
-}`,
-    2: `@isTest
-class AccountFetcherTest {
-    @isTest
-    static void testGetAccountsNotNull() {
-        List<Account> accounts = AccountFetcher.getAccounts();
-        System.assertNotEquals(null, accounts, 'getAccounts() must not return null');
-    }
-    @isTest
-    static void testGetAccountsReturnsList() {
-        List<Account> accounts = AccountFetcher.getAccounts();
-        System.assert(accounts instanceof List<Account>, 'Must return List<Account>');
-    }
-    @isTest
-    static void testGetAccountsOrderedByName() {
-        insert new List<Account>{
-            new Account(Name='Zebra Corp'),
-            new Account(Name='Alpha Inc'),
-            new Account(Name='Middle LLC')
-        };
-        List<Account> accounts = AccountFetcher.getAccounts();
-        System.assert(accounts.size() >= 3, 'Must return all accounts');
-        for(Integer i = 0; i < accounts.size() - 1; i++) {
-            System.assert(accounts[i].Name <= accounts[i+1].Name, 'Accounts must be ordered by Name ascending');
-        }
-    }
-    @isTest
-    static void testGetAccountsWithNoData() {
-        List<Account> accounts = AccountFetcher.getAccounts();
-        System.assertNotEquals(null, accounts, 'Should return empty list not null when no data');
-    }
-}`,
-    3: `@isTest
-class ContactTriggerTest {
-    @isTest
-    static void testEmailRequiredOnInsert() {
-        Contact c = new Contact(LastName='Test');
-        try {
-            insert c;
-            System.assert(false, 'Should have thrown an error');
-        } catch(DmlException e) {
-            System.assert(e.getMessage().contains('Email is required'), 'Error message must say: Email is required');
-        }
-    }
-    @isTest
-    static void testContactWithEmailSavesSuccessfully() {
-        Contact c = new Contact(LastName='Test', Email='test@test.com');
-        try {
-            insert c;
-            System.assert(true, 'Contact with email should save successfully');
-        } catch(DmlException e) {
-            System.assert(false, 'Contact with email should not throw error');
-        }
-    }
-    @isTest
-    static void testMultipleContactsWithoutEmail() {
-        List<Contact> contacts = new List<Contact>{
-            new Contact(LastName='Test1'),
-            new Contact(LastName='Test2')
-        };
-        try {
-            insert contacts;
-            System.assert(false, 'Should have thrown an error');
-        } catch(DmlException e) {
-            System.assert(e.getMessage().contains('Email is required'), 'Bulk insert must also validate email');
-        }
-    }
-    @isTest
-    static void testEmptyEmailString() {
-        Contact c = new Contact(LastName='Test', Email='');
-        try {
-            insert c;
-            System.assert(false, 'Empty email should also fail');
-        } catch(DmlException e) {
-            System.assert(e.getMessage().contains('Email is required'), 'Empty email must also be rejected');
-        }
-    }
-}`,
-  };
-  return bodies[challengeId];
-}
-
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
-  console.log(`SFRank backend running on port ${PORT}`);
+  console.log(`TrailCode backend running on port ${PORT}`);
 });
