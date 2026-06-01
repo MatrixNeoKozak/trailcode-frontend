@@ -5,6 +5,7 @@ import Challenges from './pages/Challenges';
 import Challenge from './pages/Challenge';
 import Connected from './pages/Connected';
 import Login from './pages/Login';
+import Admin from './pages/Admin';
 import { AuthProvider } from './context/AuthContext';
 import { supabase } from './supabase';
 import './App.css';
