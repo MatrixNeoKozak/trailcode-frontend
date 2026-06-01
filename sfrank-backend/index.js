@@ -184,15 +184,37 @@ app.post('/validate', async (req, res) => {
     );
 
     const failed = testResults?.filter(r => r.Outcome === 'Fail') || [];
-    const passed = testResults?.filter(r => r.Outcome === 'Pass') || [];
+const passed = testResults?.filter(r => r.Outcome === 'Pass') || [];
 
-    res.json({
-      success: failed.length === 0,
+const detailedResults = testResults?.map(r => ({
+  methodName: r.MethodName,
+  outcome: r.Outcome,
+  message: r.Message || null,
+})) || [];
+
+// Save submission to Supabase
+if (req.body.userId) {
+  await supabase
+    .from('submissions')
+    .insert([{
+      user_id: req.body.userId,
+      challenge_id: challengeId,
+      code,
       passed: passed.length,
       failed: failed.length,
-      errors: failed.map(f => f.Message),
       total: testResults?.length || 0,
-    });
+      success: failed.length === 0,
+      test_results: detailedResults,
+    }]);
+}
+
+res.json({
+  success: failed.length === 0,
+  passed: passed.length,
+  failed: failed.length,
+  total: testResults?.length || 0,
+  testResults: detailedResults,
+});
 
   } catch (error) {
     console.error('Validation error:', error.response?.data);
