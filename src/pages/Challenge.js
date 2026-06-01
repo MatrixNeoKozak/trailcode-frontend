@@ -41,7 +41,7 @@ function Challenge() {
   const handleValidate = async () => {
     const token = localStorage.getItem('sf_token');
     const instance = localStorage.getItem('sf_instance');
-
+  
     if (!token || !instance) {
       setResults({
         success: false,
@@ -50,10 +50,10 @@ function Challenge() {
       });
       return;
     }
-
+  
     setValidating(true);
     setResults(null);
-
+  
     try {
       const response = await fetch('https://trailcode-backend.onrender.com/validate', {
         method: 'POST',
@@ -63,21 +63,19 @@ function Challenge() {
           instance,
           code: code || challenge.starter_code,
           challengeId: parseInt(id),
+          userId: user?.id || null,
         }),
       });
-
+  
       const data = await response.json();
       setResults({
         success: data.success,
-        message: data.success
-          ? `All ${data.passed} tests passed! 🎉`
-          : `${data.failed} test(s) failed`,
-        errors: data.errors || [],
         passed: data.passed || 0,
         failed: data.failed || 0,
         total: data.total || 0,
+        testResults: data.testResults || [],
       });
-
+  
     } catch (error) {
       setResults({
         success: false,
@@ -213,18 +211,37 @@ function Challenge() {
             </button>
 
             {results && (
-              <div className={`results-panel ${results.success ? 'success' : 'error'}`}>
-                <h4>{results.success ? '✅ All Tests Passed!' : '❌ Validation Failed'}</h4>
-                <p>{results.message}</p>
-                {results.errors && results.errors.length > 0 && (
-                  <ul>
-                    {results.errors.map((err, i) => (
-                      <li key={i}>{err}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
+  <div className={`results-panel ${results.success ? 'success' : 'error'}`}>
+    <h4>{results.success ? '✅ All Tests Passed!' : '❌ Some Tests Failed'}</h4>
+    <p style={{ marginBottom: '15px' }}>
+      {results.passed}/{results.total} tests passed
+    </p>
+
+    {results.testResults && results.testResults.map((test, i) => (
+      <div key={i} style={{
+        background: test.outcome === 'Pass' ? '#0d2e1f' : '#2e0d0d',
+        border: `1px solid ${test.outcome === 'Pass' ? '#00b894' : '#e74c3c'}`,
+        borderRadius: '6px',
+        padding: '10px 15px',
+        marginBottom: '8px',
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <span style={{ fontSize: '13px', fontWeight: '600' }}>
+            {test.outcome === 'Pass' ? '✅' : '❌'} {test.methodName}
+          </span>
+          <span style={{ fontSize: '12px', color: test.outcome === 'Pass' ? '#00b894' : '#e74c3c' }}>
+            {test.outcome}
+          </span>
+        </div>
+        {test.message && (
+          <p style={{ fontSize: '12px', color: '#aaaaaa', marginTop: '5px' }}>
+            {test.message}
+          </p>
+        )}
+      </div>
+    ))}
+  </div>
+)}
           </div>
         </div>
       </div>
