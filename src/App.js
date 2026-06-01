@@ -24,6 +24,7 @@ function AppRoutes() {
 
   return (
     <Routes>
+      <Route path="/admin" element={<Admin />} />
       <Route path="/" element={<Home />} />
       <Route path="/challenges/:category" element={<Challenges />} />
       <Route path="/challenge/:id" element={<Challenge />} />
